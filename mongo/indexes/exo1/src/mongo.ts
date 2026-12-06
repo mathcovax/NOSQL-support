@@ -2,12 +2,24 @@ import { MongoClient } from "mongodb";
 
 const client = new MongoClient(process.env.MONGO_URL!);
 
-await client.connect();
+try {
+  await client.connect();
 
-const products = client.db("marketplace").collection("products")
+  const products = client.db("marketplace").collection("products");
 
-const result = await products.find().toArray();
+  await products.createIndex({ "categories.id": 1 });
 
-console.log(result);
+  const filter = { "categories.id": "accessories" };
+  const result = await products.find(filter).toArray();
+  const explanation = await products.find(filter).explain("executionStats");
+  console.dir(explanation, { depth: null });
+  
+  const indexedExplanation = await products.find(filter)
+    .hint({ "categories.id": 1 })
+    .explain("executionStats");
+  console.dir(indexedExplanation, { depth: null });
 
-await client.close()
+  console.log(result);
+} finally {
+  await client.close();
+}
