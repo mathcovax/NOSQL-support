@@ -7,7 +7,6 @@ try {
 
   const products = client.db("marketplace").collection("products");
 
-  // Les deux conditions doivent concerner la même variante.
   const result = await products.find({
     variants: {
       $elemMatch: {

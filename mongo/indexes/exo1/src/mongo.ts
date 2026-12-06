@@ -13,8 +13,7 @@ try {
   const result = await products.find(filter).toArray();
   const explanation = await products.find(filter).explain("executionStats");
   console.dir(explanation, { depth: null });
-  // Chercher IXSCAN dans le winningPlan. Avec ce petit jeu de données,
-  // MongoDB peut préférer COLLSCAN ; hint permet de vérifier l'index créé.
+  
   const indexedExplanation = await products.find(filter)
     .hint({ "categories.id": 1 })
     .explain("executionStats");
